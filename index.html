@@ -5,333 +5,111 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sunmori Photo Finder 🏍️</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
-    :root { --bg: #0f0f1a; --card: #1e1e2f; --purple: #7c3aed; --green: #10b981; --gray: #6b7280; }
-    body { background: var(--bg); color: white; min-height: 100vh; padding-bottom: 80px; }
-    .container { max-width: 500px; margin: 0 auto; padding: 20px; }
-    .header { text-align: center; margin-bottom: 25px; }
-    .header h1 { font-size: 26px; color: white; }
-    .header p { color: var(--gray); font-size: 14px; }
-    .auth-box { background: var(--card); padding: 25px; border-radius: 16px; margin-bottom: 20px; }
-    .auth-box h2 { margin-bottom: 15px; font-size: 18px; text-align: center; }
-    input, button { width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 15px; margin: 6px 0; }
-    input { background: #2a2a3f; color: white; border: 1px solid #3a3a5a; }
-    button { background: var(--purple); color: white; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    button:hover { opacity: 0.9; }
-    .btn-green { background: var(--green); }
-    .btn-outline { background: transparent; border: 1px solid var(--purple); color: var(--purple); }
-    .drive-card { background: linear-gradient(135deg, #4c1d95, #7c3aed); padding: 20px; border-radius: 16px; margin-bottom: 15px; }
-    .drive-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .drive-top span { font-size: 15px; font-weight: 500; }
-    .status-badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
-    .credit-card { background: var(--card); padding: 18px; border-radius: 16px; margin-bottom: 25px; }
-    .credit-top { display: flex; justify-content: space-between; align-items: center; }
-    .credit-badge { background: rgba(16,185,129,0.15); color: var(--green); padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 18px; }
-    .section-title { font-size: 18px; font-weight: 600; margin-bottom: 15px; }
-    .session-card { background: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 12px; }
-    .session-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .session-name { font-weight: 600; font-size: 16px; }
-    .session-date { font-size: 13px; color: var(--gray); margin-bottom: 10px; }
-    .session-actions { display: flex; gap: 8px; }
-    .session-actions button { flex: 1; font-size: 13px; padding: 10px; }
-    .status-uploaded { background: rgba(16,185,129,0.15); color: var(--green); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
-    .upload-area { border: 2px dashed var(--purple); border-radius: 12px; padding: 30px; text-align: center; margin-bottom: 15px; background: rgba(124,58,237,0.05); cursor: pointer; }
-    .search-box { background: var(--card); padding: 18px; border-radius: 12px; margin-bottom: 15px; }
-    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    .photo-item { background: var(--card); border-radius: 8px; overflow: hidden; }
-    .photo-item img { width: 100%; height: 100px; object-fit: cover; }
-    .photo-info { padding: 8px; font-size: 12px; }
-    .empty-state { text-align: center; padding: 40px; color: var(--gray); }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; padding: 10px 0; border-top: 1px solid #2a2a3f; z-index: 100; }
-    .nav-item { flex: 1; text-align: center; font-size: 12px; color: var(--gray); cursor: pointer; }
-    .nav-item.active { color: var(--purple); }
-    .nav-item span { display: block; font-size: 20px; margin-bottom: 4px; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .hidden { display: none !important; }
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { max-width: 1000px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+    h1 { text-align: center; color: #222; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab { padding: 10px 20px; background: #ddd; border: none; border-radius: 6px; cursor: pointer; }
+    .tab.active { background: #2563eb; color: white; }
+    .section { display: none; }
+    .section.show { display: block; }
+    .upload-box { border: 3px dashed #ccc; padding: 40px; text-align: center; background: white; border-radius: 10px; margin-bottom: 20px; }
+    input, button { padding: 10px; border-radius: 5px; border: 1px solid #ddd; margin: 5px 0; width: 100%; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; font-size: 16px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+    .photo-card { background: white; padding: 10px; border-radius: 8px; }
+    .photo-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 5px; }
+    .search-box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- HALAMAN LOGIN -->
-    <div id="page-auth" class="page active">
-      <div class="header" style="margin-top: 60px;">
-        <h1>🏍️ Sunmori Photo Finder</h1>
-        <p>Platform foto acara komunitas motor</p>
-      </div>
-      <div class="auth-box">
-        <h2>Masuk sebagai Fotografer</h2>
-        <input type="email" id="admin-email" placeholder="Email: admin@sunmori.id">
-        <input type="password" id="admin-pass" placeholder="Sandi: sunmori123">
-        <button onclick="loginSekarang()">Masuk</button>
-        <p style="text-align:center; color:var(--gray); font-size:13px; margin-top:15px;">— Atau —</p>
-        <button class="btn-outline" onclick="bukaCariFoto()">Lihat Foto Langsung</button>
-      </div>
-    </div>
 
-    <!-- DASHBOARD -->
-    <div id="page-dashboard" class="page">
-      <div class="header">
-        <h1>📊 Dasbor Fotografer</h1>
-        <p id="user-email"></p>
-      </div>
-      <div class="drive-card">
-        <div class="drive-top">
-          <span>☁️ Penyimpanan</span>
-          <span class="status-badge">Terhubung</span>
-        </div>
-        <div style="font-size:22px; font-weight:700; margin-top:8px;">
-          <span id="storage-used">0</span> MB / 500 MB
-        </div>
-        <div style="height:8px; background:rgba(255,255,255,0.2); border-radius:4px; margin-top:10px;">
-          <div id="storage-bar" style="height:100%; background:white; border-radius:4px; width:0%;"></div>
-        </div>
-      </div>
-      <div class="credit-card">
-        <div class="credit-top">
-          <span>📸 Total Foto</span>
-          <span class="credit-badge" id="total-photos">0</span>
-        </div>
-        <p style="color:var(--gray); font-size:13px; margin-top:8px;">Foto yang telah disimpan</p>
-      </div>
-      <div class="section-title">📁 Riwayat Sesi Saya</div>
-      <div id="sessions-list"><div class="empty-state">Belum ada sesi acara</div></div>
-      <button style="margin-top:15px;" onclick="bukaModalSesi()">+ Buat Sesi Baru</button>
-    </div>
+  <h1>🏍️ Sunmori Photo Finder</h1>
 
-    <!-- UPLOAD FOTO -->
-    <div id="page-upload" class="page">
-      <div class="header">
-        <h1>⬆️ Upload Foto</h1>
-        <p id="current-session-name">Pilih sesi dulu</p>
-      </div>
-      <input type="text" id="photo-tag" placeholder="Tag: Nama / Plat Motor / Lokasi">
-      <div class="upload-area" onclick="document.getElementById('file-input').click()">
-        <p style="font-size:40px;">📸</p>
-        <p>Klik di sini untuk pilih foto</p>
-        <input type="file" id="file-input" accept="image/*" multiple style="display:none;">
-      </div>
-      <button onclick="uploadSemuaFoto()">Upload Semua</button>
-      <p id="upload-status" style="margin-top:10px; text-align:center;"></p>
-    </div>
-
-    <!-- CARI FOTO -->
-    <div id="page-search" class="page">
-      <div class="header">
-        <h1>🔍 Cari Foto</h1>
-        <p>Temukan foto berdasarkan nama, plat, atau lokasi</p>
-      </div>
-      <div class="search-box">
-        <input type="text" id="search-keyword" placeholder="Ketik kata kunci...">
-        <button onclick="cariFoto()">Cari Foto</button>
-      </div>
-      <div id="search-results" class="photo-grid"></div>
-    </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('cari')">🔍 Cari Foto</button>
+    <button class="tab" onclick="showSection('upload')">⬆️ Upload Foto</button>
   </div>
 
-  <!-- MENU BAWAH -->
-  <div class="bottom-nav" id="bottom-nav" class="hidden">
-    <div class="nav-item active" id="nav-dashboard" onclick="bukaHalaman('dashboard')">
-      <span>📊</span>Dashboard
+  <!-- BAGIAN CARI FOTO -->
+  <div id="cari" class="section show">
+    <div class="search-box">
+      <h3>Cari Foto Kamu</h3>
+      <input type="text" id="searchName" placeholder="Nama / Plat / Lokasi...">
+      <button onclick="cariFoto()">Cari!</button>
     </div>
-    <div class="nav-item" id="nav-upload" onclick="bukaHalaman('upload')">
-      <span>⬆️</span>Upload
-    </div>
-    <div class="nav-item" id="nav-search" onclick="bukaHalaman('search')">
-      <span>🔍</span>Cari
-    </div>
+    <div id="hasilCari" class="photo-grid"></div>
   </div>
 
-  <!-- MODAL BUAT SESI BARU -->
-  <div id="modal-sesi" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:200; padding:20px;">
-    <div style="background:var(--card); padding:25px; border-radius:16px; max-width:400px; margin:60px auto;">
-      <h3 style="margin-bottom:15px; text-align:center;">Buat Sesi Acara Baru</h3>
-      <input type="text" id="new-sesi-name" placeholder="Contoh: Sunmori Cijapati">
-      <div style="display:flex; gap:10px; margin-top:15px;">
-        <button class="btn-outline" style="flex:1" onclick="tutupModal()">Batal</button>
-        <button style="flex:1" onclick="buatSesiBaru()">Buat Sekarang</button>
-      </div>
+  <!-- BAGIAN UPLOAD FOTO -->
+  <div id="upload" class="section">
+    <div class="upload-box">
+      <h3>Upload Foto Sunmori</h3>
+      <input type="file" id="fileInput" accept="image/*">
+      <input type="text" id="photoName" placeholder="Nama acara / lokasi">
+      <input type="text" id="photoTag" placeholder="Tag: nama motor, plat, dll">
+      <button onclick="uploadFoto()">Upload Sekarang!</button>
+      <p id="status"></p>
     </div>
   </div>
 
 <script>
-// Data global
-let currentSession = null;
-let sessions = JSON.parse(localStorage.getItem('sessions') || '[]');
-const EMAIL_BENAR = 'admin@sunmori.id';
-const SANDI_BENAR = 'sunmori123';
+let photos = [];
 
-// FUNGSI UTAMA: LOGIN
-function loginSekarang() {
-  const email = document.getElementById('admin-email').value.trim();
-  const sandi = document.getElementById('admin-pass').value.trim();
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('show'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('show');
+  event.target.classList.add('active');
+}
+
+async function uploadFoto() {
+  const file = document.getElementById('fileInput').files[0];
+  const name = document.getElementById('photoName').value;
+  const tag = document.getElementById('photoTag').value;
   
-  console.log('Mencoba login...', email, sandi); // untuk cek di konsol
+  if (!file) { alert('Pilih foto dulu!'); return; }
   
-  if (email === EMAIL_BENAR && sandi === SANDI_BENAR) {
-    localStorage.setItem('isLoggedIn', 'true');
-    document.getElementById('user-email').textContent = email;
-    tampilkanHalamanPenuh();
-  } else {
-    alert('❌ Email atau sandi salah!\n\n📧 Email: admin@sunmori.id\n🔑 Sandi: sunmori123\n\nPastikan tidak ada spasi tambahan ya!');
-  }
-}
-
-// Buka langsung ke halaman cari foto
-function bukaCariFoto() {
-  document.getElementById('page-auth').classList.remove('active');
-  document.getElementById('page-search').classList.add('active');
-  document.getElementById('bottom-nav').style.display = 'flex';
-  document.getElementById('nav-dashboard').style.display = 'none';
-  document.getElementById('nav-upload').style.display = 'none';
-  document.getElementById('nav-search').classList.add('active');
-  tampilkanSemuaFoto();
-}
-
-// Tampilkan semua fitur setelah login berhasil
-function tampilkanHalamanPenuh() {
-  document.getElementById('page-auth').classList.remove('active');
-  document.getElementById('page-dashboard').classList.add('active');
-  document.getElementById('bottom-nav').style.display = 'flex';
-  document.getElementById('nav-dashboard').style.display = 'block';
-  document.getElementById('nav-upload').style.display = 'block';
-  document.getElementById('nav-dashboard').classList.add('active');
-  tampilkanDaftarSesi();
-  perbaruiStatistik();
-}
-
-// Ganti halaman
-function bukaHalaman(namaHalaman) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById(`page-${namaHalaman}`).classList.add('active');
-  event.currentTarget.classList.add('active');
+  document.getElementById('status').innerText = 'Mengupload...';
   
-  if (namaHalaman === 'dashboard') tampilkanDaftarSesi();
-  if (namaHalaman === 'search') tampilkanSemuaFoto();
-}
-
-// Modal sesi
-function bukaModalSesi() {
-  document.getElementById('modal-sesi').style.display = 'block';
-}
-function tutupModal() {
-  document.getElementById('modal-sesi').style.display = 'none';
-}
-
-// Buat sesi baru
-function buatSesiBaru() {
-  const nama = document.getElementById('new-sesi-name').value.trim();
-  if (!nama) { alert('Masukkan nama acara terlebih dahulu!'); return; }
+  // ⚠️ Untuk versi lengkap, kamu butuh integrasi Vercel Blob di sini
+  // Ini contoh sederhananya
+  const url = URL.createObjectURL(file);
+  photos.push({ url, name, tag });
   
-  const sesiBaru = {
-    id: Date.now(),
-    name: nama,
-    date: new Date().toLocaleDateString('id-ID'),
-    photos: []
-  };
+  document.getElementById('status').innerText = '✅ Berhasil diupload!';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('photoName').value = '';
+  document.getElementById('photoTag').value = '';
   
-  sessions.unshift(sesiBaru);
-  simpanData();
-  tampilkanDaftarSesi();
-  tutupModal();
-  document.getElementById('new-sesi-name').value = '';
+  alert('Foto tersimpan! 📸');
 }
 
-// Tampilkan daftar sesi
-function tampilkanDaftarSesi() {
-  const wadah = document.getElementById('sessions-list');
-  if (sessions.length === 0) {
-    wadah.innerHTML = '<div class="empty-state">Belum ada sesi acara. Klik tombol di bawah untuk membuat sesi baru!</div>';
+function cariFoto() {
+  const keyword = document.getElementById('searchName').value.toLowerCase();
+  const hasil = photos.filter(p => 
+    p.name.toLowerCase().includes(keyword) || 
+    p.tag.toLowerCase().includes(keyword)
+  );
+  
+  const container = document.getElementById('hasilCari');
+  container.innerHTML = '';
+  
+  if (hasil.length === 0) {
+    container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#666">Foto tidak ditemukan 😔</p>';
     return;
   }
   
-  wadah.innerHTML = sessions.map(s => `
-    <div class="session-card">
-      <div class="session-header">
-        <span class="session-name">📁 ${s.name}</span>
-        <span class="status-uploaded">${s.photos.length} Foto</span>
+  hasil.forEach(p => {
+    container.innerHTML += `
+      <div class="photo-card">
+        <img src="${p.url}">
+        <p><strong>${p.name}</strong></p>
+        <small>${p.tag}</small>
       </div>
-      <div class="session-date">${s.date}</div>
-      <div class="session-actions">
-        <button class="btn-green" onclick="bukaUpload(${s.id})">⬆️ Upload</button>
-        <button class="btn-outline" onclick="salinLink(${s.id})">🔗 Salin Link</button>
-        <button style="background:#dc2626;" onclick="hapusSesi(${s.id})">🗑️</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-// Buka halaman upload untuk sesi tertentu
-function bukaUpload(id) {
-  currentSession = sessions.find(s => s.id === id);
-  document.getElementById('current-session-name').textContent = currentSession.name;
-  bukaHalaman('upload');
-}
-
-// Salin link sesi
-function salinLink(id) {
-  const link = window.location.href + '?sesi=' + id;
-  navigator.clipboard.writeText(link).then(() => {
-    alert('✅ Link berhasil disalin!\n\nBagikan ke teman-teman:\n' + link);
-  }).catch(() => {
-    alert('Link:\n' + link + '\n\nSalin teks di atas secara manual ya!');
+    `;
   });
 }
-
-// Hapus sesi
-function hapusSesi(id) {
-  if (!confirm('Yakin ingin menghapus sesi ini? Semua foto di dalamnya akan ikut terhapus.')) return;
-  sessions = sessions.filter(s => s.id !== id);
-  simpanData();
-  tampilkanDaftarSesi();
-  perbaruiStatistik();
-}
-
-// Simpan ke localStorage
-function simpanData() {
-  localStorage.setItem('sessions', JSON.stringify(sessions));
-}
-
-// Upload foto
-function uploadSemuaFoto() {
-  const fileInput = document.getElementById('file-input');
-  const files = fileInput.files;
-  const tag = document.getElementById('photo-tag').value.trim();
-  
-  if (!currentSession) { alert('Pilih sesi acara dulu dari halaman Dashboard!'); return; }
-  if (files.length === 0) { alert('Pilih foto terlebih dahulu!'); return; }
-  
-  document.getElementById('upload-status').innerHTML = '⏳ Sedang memproses...';
-  
-  let jumlahSelesai = 0;
-  
-  for (let i = 0; i < files.length; i++) {
-    const pembaca = new FileReader();
-    
-    pembaca.onload = function(e) {
-      currentSession.photos.push({
-        id: Date.now() + i,
-        url: e.target.result,
-        tag: tag || 'Tanpa tag',
-        name: files[i].name
-      });
-      
-      jumlahSelesai++;
-      
-      if (jumlahSelesai === files.length) {
-        simpanData();
-        document.getElementById('upload-status').innerHTML = `✅ ${files.length} foto berhasil disimpan!`;
-        document.getElementById('file-input').value = '';
-        document.getElementById('photo-tag').value = '';
-        perbaruiStatistik();
-        
-        setTimeout(() => {
-          document.getElementById('upload-status').innerHTML = '';
-          bukaHalaman('dashboard');
-        }, 1500);
-      }
-    };
-    
-    pembaca.readAsDataURL(files[i]);
-  }
+</script>
+</body>
+</html>
